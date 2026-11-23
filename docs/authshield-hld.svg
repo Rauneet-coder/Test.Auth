@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="450" viewBox="0 0 920 450" role="img" aria-labelledby="title desc">
+  <title id="title">AuthShield high-level design</title>
+  <desc id="desc">The React client calls a single Express API. The API stores users, verification challenges, and sessions in MongoDB and sends verification codes via Gmail to the user's inbox. The user enters the code in the client.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#49647a"/></marker>
+    <style>
+      text {font-family:Inter,Arial,sans-serif;fill:#17334a}
+      .name {font-size:20px;font-weight:700}
+      .detail {font-size:14px}
+      .label {font-size:13px;fill:#354f64}
+      .wire {fill:none;stroke:#49647a;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="920" height="450" rx="16" fill="#f6f9fb"/>
+  <text x="28" y="42" font-size="28" font-weight="700">AuthShield</text>
+  <text x="28" y="67" font-size="15">Current application architecture</text>
+
+  <g>
+    <rect x="28" y="120" width="214" height="112" rx="12" fill="white" stroke="#9cb8cb"/>
+    <text x="45" y="152" class="name">React client</text>
+    <text x="45" y="178" class="detail">Sign up, verify, sign in</text>
+    <text x="45" y="201" class="detail">Access token in memory</text>
+  </g>
+  <g>
+    <rect x="347" y="108" width="230" height="136" rx="12" fill="#143c54"/>
+    <text x="366" y="144" class="name" style="fill:white">Express API</text>
+    <text x="366" y="173" class="detail" style="fill:#e2f1f6">Validate and limit requests</text>
+    <text x="366" y="196" class="detail" style="fill:#e2f1f6">Verify email and passwords</text>
+    <text x="366" y="219" class="detail" style="fill:#e2f1f6">Issue and revoke sessions</text>
+  </g>
+  <g>
+    <rect x="688" y="110" width="204" height="132" rx="12" fill="#e5f4ed" stroke="#93baa6"/>
+    <text x="707" y="143" class="name">MongoDB</text>
+    <text x="707" y="169" class="detail">Users</text>
+    <text x="707" y="192" class="detail">Verification challenges</text>
+    <text x="707" y="215" class="detail">Login sessions</text>
+  </g>
+  <g>
+    <rect x="347" y="326" width="230" height="87" rx="12" fill="#fff2de" stroke="#cab086"/>
+    <text x="366" y="360" class="name">Gmail</text>
+    <text x="366" y="386" class="detail">Verification email delivery</text>
+  </g>
+  <g>
+    <rect x="28" y="326" width="214" height="87" rx="12" fill="white" stroke="#9cb8cb"/>
+    <text x="45" y="360" class="name">User’s inbox</text>
+    <text x="45" y="386" class="detail">Six-digit verification code</text>
+  </g>
+  <path class="wire" marker-start="url(#arrow)" d="M245 176H343"/>
+  <text x="293" y="163" text-anchor="middle" class="label">Auth API</text>
+  <path class="wire" marker-start="url(#arrow)" d="M580 176H684"/>
+  <text x="632" y="163" text-anchor="middle" class="label">Read / write</text>
+  <path class="wire" d="M462 246V322"/>
+  <text x="474" y="289" class="label">Nodemailer</text>
+  <path class="wire" d="M344 370H246"/>
+  <text x="295" y="357" text-anchor="middle" class="label">Email</text>
+  <path class="wire" stroke-dasharray="5 4" d="M135 323V236"/>
+  <text x="147" y="283" class="label">User enters code</text>
+</svg>

@@ -102,7 +102,7 @@ describe("POST /api/auth/refresh-token", () => {
     it("should return 401 if refresh token lacks required tokenUse: refresh claim", async () => {
         const jwt = (await import("jsonwebtoken")).default;
         const config = (await import("../../src/config/config.js")).default;
-        const tokenWithoutUse = jwt.sign({ id: userDoc._id, jti: "test-jti" }, config.JWT_SECRET, { expiresIn: "7d" });
+        const tokenWithoutUse = jwt.sign({ id: userDoc._id, jti: "test-jti" }, config.JWT_SECRET_REFRESH, { expiresIn: "7d" });
 
         const response = await request(app)
             .post("/api/auth/refresh-token")

@@ -5,7 +5,7 @@ import app from "../../src/app.js";
 import config from "../../src/config/config.js";
 import Usermodel from "../../src/models/user.model.js";
 
-describe("Production-Grade Error Handling Architecture", () => {
+describe("Error Handling Architecture", () => {
     it("should return 404 ROUTE_NOT_FOUND with standardized shape for unknown routes", async () => {
         const response = await request(app).get("/api/unknown-endpoint-path");
 
@@ -142,7 +142,7 @@ describe("Production-Grade Error Handling Architecture", () => {
     it("should return 401 INVALID_ACCESS_TOKEN when a token with incorrect tokenUse is presented", async () => {
         const refreshToken = jwt.sign(
             { id: "64b7f8e8f8d9b1a2c3d4e5f6", tokenUse: "refresh" },
-            config.JWT_SECRET,
+            config.JWT_SECRET_ACCESS,
             { expiresIn: "1h" }
         );
 
@@ -164,7 +164,7 @@ describe("Production-Grade Error Handling Architecture", () => {
     it("should route database/infrastructure failures in auth middleware to 500 instead of 401", async () => {
         const validAccessToken = jwt.sign(
             { id: "64b7f8e8f8d9b1a2c3d4e5f6", tokenUse: "access" },
-            config.JWT_SECRET,
+            config.JWT_SECRET_ACCESS,
             { expiresIn: "15m" }
         );
 

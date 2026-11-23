@@ -8,8 +8,12 @@ if (!process.env.MONGO_URL) {
     throw new Error("MONGO_URL is not defined in the environment variables");
 }
 
-if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not defined in the environment variables");
+if (!process.env.JWT_SECRET_ACCESS && !process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET_ACCESS is not defined in the environment variables");
+}
+
+if (!process.env.JWT_SECRET_REFRESH && !process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET_REFRESH is not defined in the environment variables");
 }
 
 // Email config is optional in CI/test environments
@@ -32,7 +36,9 @@ const config = {
     PORT: process.env.PORT || 3000,
     NODE_ENV: process.env.NODE_ENV || "development",
     MONGO_URL: process.env.MONGO_URL,
-    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_SECRET_ACCESS: process.env.JWT_SECRET_ACCESS || process.env.JWT_SECRET,
+    JWT_SECRET_REFRESH: process.env.JWT_SECRET_REFRESH || process.env.JWT_SECRET,
+    JWT_SECRET: process.env.JWT_SECRET || process.env.JWT_SECRET_ACCESS,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "",
     GOOGLE_REFRESH_TOKEN: process.env.GOOGLE_REFRESH_TOKEN || "",

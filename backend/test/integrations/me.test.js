@@ -93,7 +93,7 @@ describe("GET /api/auth/me", () => {
             success: false,
             error: {
                 code: "INVALID_ACCESS_TOKEN",
-                message: "Invalid access token type",
+                message: "Invalid or expired access token",
                 requestId: expect.any(String)
             }
         });
@@ -103,7 +103,7 @@ describe("GET /api/auth/me", () => {
         const jwt = (await import("jsonwebtoken")).default;
         const config = (await import("../../src/config/config.js")).default;
         const user = await Usermodel.findOne({ email: testUser.email });
-        const tokenWithoutUse = jwt.sign({ id: user._id }, config.JWT_SECRET, { expiresIn: "15m" });
+        const tokenWithoutUse = jwt.sign({ id: user._id }, config.JWT_SECRET_ACCESS, { expiresIn: "15m" });
 
         const response = await request(app)
             .get("/api/auth/me")

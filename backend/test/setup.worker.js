@@ -34,7 +34,9 @@ const initialUri = resolveMongoUri();
 if (initialUri) {
     process.env.MONGO_URL = initialUri;
 }
-process.env.JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret-for-vitest";
+process.env.JWT_SECRET_ACCESS = process.env.JWT_SECRET_ACCESS || process.env.JWT_SECRET || "test-jwt-secret-access-for-vitest";
+process.env.JWT_SECRET_REFRESH = process.env.JWT_SECRET_REFRESH || process.env.JWT_SECRET || "test-jwt-secret-refresh-for-vitest";
+process.env.JWT_SECRET = process.env.JWT_SECRET || process.env.JWT_SECRET_ACCESS || "test-jwt-secret-for-vitest";
 
 beforeAll(async () => {
     const mongoUri = resolveMongoUri();

@@ -1,20 +1,22 @@
 import Usermodel from "../models/user.model.js";
-import crypto from "crypto";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import crypto from "crypto"; // Used in codebase to create a hash of the otp to prevent the brute force attack 
+import bcrypt from "bcrypt"; // Used in codebase to create a hash of the passwords and compare them
+import jwt from "jsonwebtoken"; // Used in codebase to create and verify tokens
 import config from "../config/config.js";
 import sessionModel from "../models/session.model.js";
 import { sendEmail } from "../services/email.service.js";
-import { generateOtp, getOtpHtml } from "../utils/utils.js";
+import { generateOtp, getOtpHtml } from "../utils/utils.js"; // used to generating otp and html templates
 import otpModel from "../models/otp.model.js";
 import { AppError } from "../errors/AppError.js";
 
+// Health Check Point Returns Status code 200 Only
 export const healthcheck = async (_req, res) => {
     res.status(200).json({
         message: "OK"
     });
 };
 
+// Register Check Point checks for existing user and sends otp to the user
 export const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
 
@@ -89,6 +91,7 @@ export const registerUser = async (req, res) => {
     });
 };
 
+// Login Check Point used for user login and issue access token and refresh token 
 export const login = async (req, res) => {
     const { email, password } = req.body;
 
@@ -109,7 +112,7 @@ export const login = async (req, res) => {
     const accessToken = jwt.sign({
         id: user._id,
         tokenUse: "access"
-    }, config.JWT_SECRET, {
+    }, config.JWT_SECRET_ACCESS, {
         expiresIn: "15m"
     });
 
@@ -117,7 +120,7 @@ export const login = async (req, res) => {
         id: user._id,
         jti: crypto.randomUUID(),
         tokenUse: "refresh"
-    }, config.JWT_SECRET, {
+    }, config.JWT_SECRET_REFRESH, {
         expiresIn: "7d"
     });
 
@@ -146,6 +149,7 @@ export const login = async (req, res) => {
     });
 };
 
+// Get Me returns the user profile information
 export const getMe = async (req, res) => {
     // req.user is guaranteed to exist here because the authenticate
     // middleware runs before this handler and already verified the JWT,
@@ -159,6 +163,7 @@ export const getMe = async (req, res) => {
     });
 };
 
+// RefreshToken Point used for the refresh the access token if it is expired
 export const refreshToken = async (req, res) => {
     const refreshToken = req.cookies.refreshToken;
     if (!refreshToken) {
@@ -167,7 +172,7 @@ export const refreshToken = async (req, res) => {
 
     let decoded;
     try {
-        decoded = jwt.verify(refreshToken, config.JWT_SECRET);
+        decoded = jwt.verify(refreshToken, config.JWT_SECRET_REFRESH);
     } catch {
         throw new AppError(401, "INVALID_REFRESH_TOKEN", "Invalid or expired refresh token");
     }
@@ -186,7 +191,7 @@ export const refreshToken = async (req, res) => {
     const newAccessToken = jwt.sign({
         id: user._id,
         tokenUse: "access"
-    }, config.JWT_SECRET, {
+    }, config.JWT_SECRET_ACCESS, {
         expiresIn: "15m"
     });
 
@@ -194,7 +199,7 @@ export const refreshToken = async (req, res) => {
         id: user._id,
         jti: crypto.randomUUID(),
         tokenUse: "refresh"
-    }, config.JWT_SECRET, {
+    }, config.JWT_SECRET_REFRESH, {
         expiresIn: "7d"
     });
 
@@ -234,6 +239,7 @@ export const refreshToken = async (req, res) => {
     });
 };
 
+// Logout Point checks the refresh token and revokes it 
 export const logout = async (req, res) => {
     const refreshToken = req.cookies.refreshToken;
     if (!refreshToken) {
@@ -242,7 +248,7 @@ export const logout = async (req, res) => {
 
     let decoded;
     try {
-        decoded = jwt.verify(refreshToken, config.JWT_SECRET);
+        decoded = jwt.verify(refreshToken, config.JWT_SECRET_REFRESH);
     } catch {
         throw new AppError(401, "INVALID_REFRESH_TOKEN", "Invalid or expired refresh token");
     }
@@ -277,6 +283,7 @@ export const logout = async (req, res) => {
     res.status(200).json({ message: "User logged out successfully" });
 };
 
+// Logout All Point used for the logout all the sessions of the user (except the current one) 
 export const logoutAll = async (req, res) => {
     const refreshToken = req.cookies.refreshToken;
 
@@ -286,7 +293,7 @@ export const logoutAll = async (req, res) => {
 
     let decoded;
     try {
-        decoded = jwt.verify(refreshToken, config.JWT_SECRET);
+        decoded = jwt.verify(refreshToken, config.JWT_SECRET_REFRESH);
     } catch {
         throw new AppError(401, "INVALID_REFRESH_TOKEN", "Invalid or expired refresh token");
     }
@@ -320,6 +327,7 @@ export const logoutAll = async (req, res) => {
     });
 };
 
+// Verify Email Point used for the verify the email of the user 
 export const verifyEmail = async (req, res) => {
     const { otp, email } = req.body;
 
@@ -381,6 +389,7 @@ export const verifyEmail = async (req, res) => {
     });
 };
 
+// Resend OTP Point used for the resend the otp to the user if it is expired or not received
 export const resendOtp = async (req, res) => {
     const { email } = req.body;
 

@@ -32,7 +32,8 @@ cp .env.example .env
 Set the following variables in `.env`:
 - `PORT` (default: 3000)
 - `MONGO_URL` (your MongoDB connection string)
-- `JWT_SECRET` (secret key for signing auth tokens)
+- `JWT_SECRET_ACCESS` (secret key for signing access tokens)
+- `JWT_SECRET_REFRESH` (secret key for signing refresh tokens)
 
 ### 4. Run the server
 ```bash

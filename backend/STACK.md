@@ -124,11 +124,12 @@
 
   | Call | Where | Purpose |
   |---|---|---|
-  | `jwt.sign({ id }, secret, { expiresIn: "15m" })` | `login`, `refreshToken` controller | Issue a short-lived access token |
-  | `jwt.sign({ id }, secret, { expiresIn: "7d" })` | `login`, `refreshToken` controller | Issue a long-lived refresh token |
-  | `jwt.verify(token, secret)` | `authenticate` middleware, `refreshToken`, `logout`, `logoutAll` controllers | Verify and decode a token; throws on failure |
+  | `jwt.sign({ id, tokenUse: "access" }, config.JWT_SECRET_ACCESS, { expiresIn: "15m" })` | `login`, `refreshToken` controller | Issue a short-lived access token |
+  | `jwt.sign({ id, jti, tokenUse: "refresh" }, config.JWT_SECRET_REFRESH, { expiresIn: "7d" })` | `login`, `refreshToken` controller | Issue a long-lived refresh token |
+  | `jwt.verify(token, config.JWT_SECRET_ACCESS)` | `authenticate` middleware | Verify and decode access token; throws on failure |
+  | `jwt.verify(token, config.JWT_SECRET_REFRESH)` | `refreshToken`, `logout`, `logoutAll` controllers | Verify and decode refresh token; throws on failure |
 
-- **Algorithm:** HS256 (default) — HMAC-SHA256 with a shared secret. Both signing and verification use `JWT_SECRET` from environment variables.
+- **Algorithm:** HS256 (default) — HMAC-SHA256 with distinct secrets: `JWT_SECRET_ACCESS` for access tokens and `JWT_SECRET_REFRESH` for refresh tokens from environment variables.
 
 ---
 
@@ -494,7 +495,8 @@ Defined in [`.env.example`](./.env.example). Copy to `.env` and fill in real val
 |---|---|---|---|
 | `PORT` | No (default 3000) | `server.js` | Port the server listens on |
 | `MONGO_URL` | ✅ Yes | `config.js` → `database.js` | MongoDB Atlas (or local) connection string |
-| `JWT_SECRET` | ✅ Yes | `config.js` → `auth.controller.js`, `authenticate.js` | Secret used to sign and verify all JWTs. Must be ≥ 32 random characters |
+| `JWT_SECRET_ACCESS` | ✅ Yes | `config.js` → `auth.controller.js`, `authenticate.js` | Secret used to sign and verify access JWTs. Must be ≥ 32 random characters |
+| `JWT_SECRET_REFRESH` | ✅ Yes | `config.js` → `auth.controller.js` | Secret used to sign and verify refresh JWTs. Must be ≥ 32 random characters |
 | `GOOGLE_CLIENT_ID` | ✅ Yes (non-CI) | `config.js` → `email.service.js` | OAuth2 client ID for Gmail sending |
 | `GOOGLE_CLIENT_SECRET` | ✅ Yes (non-CI) | `config.js` → `email.service.js` | OAuth2 client secret |
 | `GOOGLE_REFRESH_TOKEN` | ✅ Yes (non-CI) | `config.js` → `email.service.js` | OAuth2 refresh token that the email service uses to obtain short-lived access tokens |

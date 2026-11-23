@@ -13,7 +13,7 @@ export const authenticate = async (req, _res, next) => {
 
     let decoded;
     try {
-        decoded = jwt.verify(token, config.JWT_SECRET);
+        decoded = jwt.verify(token, config.JWT_SECRET_ACCESS);
     } catch {
         return next(new AppError(401, "INVALID_ACCESS_TOKEN", "Invalid or expired access token"));
     }

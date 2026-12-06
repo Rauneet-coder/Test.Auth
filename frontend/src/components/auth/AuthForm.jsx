@@ -7,6 +7,7 @@ import OtpField from "./OtpField";
 import FormNotice from "./FormNotice";
 import ModeLinks from "./ModeLinks";
 import { validateForm } from "../../lib/formValidation";
+import { getAction } from "../../lib/workspace";
 
 const EMPTY_ERRORS = {};
 const titles = { login: "Welcome back", register: "Create your account", verify: "Check your inbox" };
@@ -58,7 +59,8 @@ function AuthFormContent({ formId, mode = "login", onModeChange, fields = {}, on
     setClientErrors((previous) => ({ ...previous, [name]: "" }));
     setEdits((previous) => ({ errors, fields: { ...(previous.errors === errors ? previous.fields : {}), [name]: true } }));
   };
-  const ownPending = busy === (mode === "verify" ? "verifyEmail" : mode);
+  const action = mode === "verify" ? "verifyEmail" : mode;
+  const ownPending = busy === action;
   const pendingLabel = mode === "register" ? "Creating account…" : mode === "verify" ? "Verifying email…" : "Signing in…";
   const field = (name, label, type = "text") => (
     <AuthField key={name} id={`${formId}-${name}`} name={name} label={label} type={name === "password" && showPassword ? "text" : type}
@@ -82,7 +84,7 @@ function AuthFormContent({ formId, mode = "login", onModeChange, fields = {}, on
         <h2 id={`${formId}-title`} tabIndex={-1}>{titles[mode]}</h2>
         <p>{mode === "register" ? "A few details, and you’re ready to go." : mode === "verify" ? "Enter the six-digit code from your verification email." : "Enter your details to continue to your account."}</p>
       </div>
-      <form className="auth-form" onSubmit={handleSubmit} noValidate aria-busy={!!busy}>
+      <form className="auth-form" method="post" action={getAction(action).path} onSubmit={handleSubmit} noValidate aria-busy={!!busy}>
         <FormNotice notice={notice} onDismiss={onDismissNotice} />
         {Object.values(clientErrors).some(Boolean) && <p className="auth-sr-only" role="alert">Check the highlighted fields and try again.</p>}
         {mode === "verify" && <div className="auth-verification-guide">

@@ -13,9 +13,9 @@ import ApiGuide from './components/workspace/ApiGuide';
 import useWorkspaceView from './components/workspace/useWorkspaceView';
 
 const pageCopy = {
-  authentication: ['Authentication', 'Every step of your auth flow, in one place.'],
-  activity: ['Request activity', 'A closer look at every conversation with your API.'],
-  guide: ['API reference', 'Get to know the building blocks behind your auth flow.'],
+  authentication: ['Authentication', 'Create an account, verify your email, and inspect what the API returns.'],
+  activity: ['Request activity', 'Inspect API requests made during this visit.'],
+  guide: ['API reference', 'Explore the requests that power account setup and sessions.'],
 };
 
 export default function App() {
@@ -67,8 +67,8 @@ export default function App() {
   return (
     <WorkspaceFrame view={view} onNavigate={navigate} requestCount={workspace.history.length} onStart={() => startMode('register')}>
       <div className="workspace-page-heading">
-        <div><h1 ref={titleRef} tabIndex={-1}>{title}</h1><p>{description}</p></div>
-        <span className="workspace-page-badge"><i aria-hidden="true"/>Interactive playground</span>
+        <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
+        <p>{description}</p>
       </div>
       <ConnectionNotice online={workspace.online}/>
       <div className="workspace-live-region" role="status" aria-live="polite" aria-atomic="true">{workspace.busy ? 'Request in progress.' : workspace.user ? `Signed in as ${workspace.user.username}.` : workspace.sessionStatus === 'expired' ? 'Your session has expired.' : 'No active session.'}</div>

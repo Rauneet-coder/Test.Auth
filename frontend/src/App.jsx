@@ -7,7 +7,6 @@ import ResponsePanel from './components/inspector/ResponsePanel';
 import ActivityPanel from './components/inspector/ActivityPanel';
 import ConnectionNotice from './components/system/ConnectionNotice';
 import WorkspaceFrame from './components/workspace/WorkspaceFrame';
-import AuthShowcase from './components/workspace/AuthShowcase';
 import AuthJourney from './components/workspace/AuthJourney';
 import ApiGuide from './components/workspace/ApiGuide';
 import useWorkspaceView from './components/workspace/useWorkspaceView';
@@ -75,11 +74,13 @@ export default function App() {
       {workspace.notice && (noticeArea === 'session' || view !== 'authentication') && <div className="workspace-session-notice"><FormNotice notice={workspace.notice} onDismiss={workspace.dismissNotice}/></div>}
       {view === 'authentication' && <>
         <div className="workspace-auth-card">
-          <AuthShowcase mode={workspace.mode}/>
           <AuthForm mode={workspace.mode} onModeChange={startMode} fields={workspace.fields} onFieldChange={workspace.updateField} busy={workspace.busy} notice={noticeArea === 'auth' ? workspace.notice : null} errors={workspace.fieldErrors} onSubmit={submitForm} onDismissNotice={workspace.dismissNotice}/>
+          <AuthJourney mode={workspace.mode} signedIn={Boolean(workspace.user)}/>
         </div>
-        <div className="workspace-auth-journey"><AuthJourney mode={workspace.mode} user={workspace.user}/></div>
-        <div className="workspace-section-heading"><div><h2>A little room to explore</h2><p>Try a request. See what happens behind the scenes.</p></div><span>YOUR SESSION, IN FOCUS</span></div>
+        <div className="workspace-section-heading">
+          <h2>Session inspector</h2>
+          <p>Run session actions and view their responses.</p>
+        </div>
         <div className="workspace-inspection-grid"><SessionPanel user={workspace.user} busy={workspace.busy} onAction={runSessionAction} expiresAt={workspace.expiresAt}/>{response}</div>
         <div className="workspace-activity-section">{activity}</div>
       </>}

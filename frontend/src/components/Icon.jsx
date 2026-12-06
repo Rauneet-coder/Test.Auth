@@ -15,6 +15,7 @@ const paths = {
   check: "m5 12 4 4L19 6",
   lock: "M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z",
   mail: "M3 5h18v14H3zM3 5l9 7 9-7",
+  userPlus: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m11-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0m7 0v6m-3-3h6",
   help: "M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   collapse: "M9 4v16M3 4h18v16H3zM15 9l-3 3 3 3",
 };

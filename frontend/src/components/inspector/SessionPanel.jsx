@@ -33,7 +33,7 @@ export default function SessionPanel({ user, busy, onAction, expiresAt }) {
       </div>
       {user && expiry && <div className={`session-expiry ${expiry.expired ? 'session-expiry-expired' : ''}`}><InspectorIcon name="clock" size={12} /><span>Access token {expiry.expired ? 'expired' : 'expires in'} <time dateTime={expiry.iso}>{expiry.expired ? '' : expiry.remaining}</time></span></div>}
       <div className="session-request-actions">
-        <button type="button" className="inspector-button" disabled={!!busy} onClick={() => onAction('getMe')}><InspectorIcon name="user" size={15} />{busy === 'getMe' ? 'Getting profile…' : 'Get profile'}<kbd>GET</kbd></button>
+        <button type="button" className="inspector-button" disabled={!!busy} onClick={() => onAction('getMe')}><InspectorIcon name="user" size={15} />{busy === 'getMe' ? 'Getting profile…' : 'Get profile'}</button>
         <button type="button" className="inspector-button" disabled={!!busy} onClick={() => onAction('refreshToken')}><InspectorIcon name="refresh" size={15} />{busy === 'refreshToken' ? 'Refreshing…' : 'Refresh token'}</button>
       </div>
       <div className="session-request-footer">

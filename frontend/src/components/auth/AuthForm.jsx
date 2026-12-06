@@ -10,7 +10,11 @@ import { validateForm } from "../../lib/formValidation";
 import { getAction } from "../../lib/workspace";
 
 const EMPTY_ERRORS = {};
-const titles = { login: "Welcome back", register: "Create your account", verify: "Check your inbox" };
+const headings = {
+  login: ["Sign in to Aith", "Use the email and password for your verified account."],
+  register: ["Create your account", "Use an email address where you can receive a verification code."],
+  verify: ["Verify your email", "Enter the six-digit code from your verification email."],
+};
 
 export default function AuthForm(props) {
   const formId = useId();
@@ -62,6 +66,7 @@ function AuthFormContent({ formId, mode = "login", onModeChange, fields = {}, on
   const action = mode === "verify" ? "verifyEmail" : mode;
   const ownPending = busy === action;
   const pendingLabel = mode === "register" ? "Creating account…" : mode === "verify" ? "Verifying email…" : "Signing in…";
+  const [title, description] = headings[mode];
   const field = (name, label, type = "text") => (
     <AuthField key={name} id={`${formId}-${name}`} name={name} label={label} type={name === "password" && showPassword ? "text" : type}
       trailing={name === "password" && <button className="auth-password-toggle" type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} disabled={!!busy} onClick={() => setShowPassword((previous) => !previous)}>{showPassword ? "Hide" : "Show"}</button>}
@@ -69,7 +74,8 @@ function AuthFormContent({ formId, mode = "login", onModeChange, fields = {}, on
       error={clientErrors[name] || (!editedFields[name] && errors[name]) || undefined}
       value={fields[name] || ""} onChange={(event) => updateField(name, event.target.value)} required disabled={!!busy}
       autoComplete={name === "password" ? (mode === "register" ? "new-password" : "current-password") : name === "otp" ? "one-time-code" : name}
-      autoCapitalize="none" spellCheck={false}
+      autoCapitalize="none" autoCorrect="off" spellCheck={false}
+      placeholder={name === "email" ? "you@example.com" : undefined}
       onKeyDown={name === "password" ? checkCapsLock : undefined}
       onKeyUp={name === "password" ? checkCapsLock : undefined}
       onBlur={name === "password" ? () => setCapsLock(false) : undefined}
@@ -80,9 +86,8 @@ function AuthFormContent({ formId, mode = "login", onModeChange, fields = {}, on
   return (
     <div id={`${formId}-panel`} role={mode === "verify" ? undefined : "tabpanel"} aria-labelledby={mode === "verify" ? `${formId}-title` : `${formId}-tab-${mode}`}>
       <div className="auth-form-heading">
-        <span className="auth-eyebrow">YOUR ACCOUNT</span>
-        <h2 id={`${formId}-title`} tabIndex={-1}>{titles[mode]}</h2>
-        <p>{mode === "register" ? "A few details, and you’re ready to go." : mode === "verify" ? "Enter the six-digit code from your verification email." : "Enter your details to continue to your account."}</p>
+        <h2 id={`${formId}-title`} tabIndex={-1}>{title}</h2>
+        <p>{description}</p>
       </div>
       <form className="auth-form" method="post" action={getAction(action).path} onSubmit={handleSubmit} noValidate aria-busy={!!busy}>
         <FormNotice notice={notice} onDismiss={onDismissNotice} />

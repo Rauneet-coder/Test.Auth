@@ -60,18 +60,16 @@ export default function ResponsePanel({ result, busy, onClear }) {
     <section className="inspector-card response-panel" aria-labelledby={titleId}>
       <div className="inspector-card-heading response-heading">
         <h2 className="inspector-eyebrow" id={titleId}><InspectorIcon size={16} /> API response</h2>
-        {result ? <button type="button" className="inspector-text-button" disabled={!!busy} onClick={onClear}>Clear output</button> : <span className="response-live-label">Live output</span>}
+        {result && <button type="button" className="inspector-text-button" disabled={!!busy} onClick={onClear}>Clear output</button>}
       </div>
       {result ? <ResponseOutput key={resultKey} result={result} /> : (
         <div className="response-empty">
-          <span className="response-empty-icon"><InspectorIcon size={24} /></span>
-          <h3>Your API, in the open.</h3>
-          <p>Make a request to see the response,<br />status code, and timing right here.</p>
-          <span className="response-waiting"><span />{busy ? 'Request in progress…' : 'Waiting for your first request'}</span>
+          <span className="response-empty-icon"><InspectorIcon size={22} /></span>
+          <div><h3>No response yet</h3><p>Send a request to see its status, timing, and body.</p></div>
         </div>
       )}
       <div className="response-card-footer" role="status" aria-atomic="true">
-        <span className={`response-live-dot ${busy ? 'response-live-dot-busy' : ''}`} />{busy ? 'Request in progress…' : result ? 'Selected response' : 'Ready when you are'}<span className="response-format-label">JSON</span>
+        <span className={`response-live-dot ${busy ? 'response-live-dot-busy' : ''}`} />{busy ? 'Request in progress…' : result ? 'Selected response' : 'Waiting for a request'}<span className="response-format-label">JSON</span>
         {result && !busy && <span className="inspector-sr-only">{details.method} {details.path}, {result.status} {statusLabel(result.status)}, {formatDuration(result.duration)}.</span>}
       </div>
     </section>

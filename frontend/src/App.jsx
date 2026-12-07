@@ -5,17 +5,17 @@ import FormNotice from './components/auth/FormNotice';
 import SessionPanel from './components/inspector/SessionPanel';
 import ResponsePanel from './components/inspector/ResponsePanel';
 import ActivityPanel from './components/inspector/ActivityPanel';
+import IncidentsPanel from './components/inspector/IncidentsPanel';
 import ConnectionNotice from './components/system/ConnectionNotice';
 import WorkspaceFrame from './components/workspace/WorkspaceFrame';
-import AuthShowcase from './components/workspace/AuthShowcase';
 import AuthJourney from './components/workspace/AuthJourney';
 import ApiGuide from './components/workspace/ApiGuide';
 import useWorkspaceView from './components/workspace/useWorkspaceView';
 
 const pageCopy = {
-  authentication: ['Authentication', 'Every step of your auth flow, in one place.'],
-  activity: ['Request activity', 'A closer look at every conversation with your API.'],
-  guide: ['API reference', 'Get to know the building blocks behind your auth flow.'],
+  authentication: ['Authentication', 'Create an account, verify your email, and inspect what the API returns.'],
+  activity: ['Request activity', 'Inspect requests from this visit and review flagged sign-ins.'],
+  guide: ['API reference', 'Explore the requests that power account setup and sessions.'],
 };
 
 export default function App() {
@@ -67,23 +67,28 @@ export default function App() {
   return (
     <WorkspaceFrame view={view} onNavigate={navigate} requestCount={workspace.history.length} onStart={() => startMode('register')}>
       <div className="workspace-page-heading">
-        <div><h1 ref={titleRef} tabIndex={-1}>{title}</h1><p>{description}</p></div>
-        <span className="workspace-page-badge"><i aria-hidden="true"/>Interactive playground</span>
+        <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
+        <p>{description}</p>
       </div>
       <ConnectionNotice online={workspace.online}/>
       <div className="workspace-live-region" role="status" aria-live="polite" aria-atomic="true">{workspace.busy ? 'Request in progress.' : workspace.user ? `Signed in as ${workspace.user.username}.` : workspace.sessionStatus === 'expired' ? 'Your session has expired.' : 'No active session.'}</div>
       {workspace.notice && (noticeArea === 'session' || view !== 'authentication') && <div className="workspace-session-notice"><FormNotice notice={workspace.notice} onDismiss={workspace.dismissNotice}/></div>}
       {view === 'authentication' && <>
         <div className="workspace-auth-card">
-          <AuthShowcase mode={workspace.mode}/>
           <AuthForm mode={workspace.mode} onModeChange={startMode} fields={workspace.fields} onFieldChange={workspace.updateField} busy={workspace.busy} notice={noticeArea === 'auth' ? workspace.notice : null} errors={workspace.fieldErrors} onSubmit={submitForm} onDismissNotice={workspace.dismissNotice}/>
+          <AuthJourney mode={workspace.mode} signedIn={Boolean(workspace.user)}/>
         </div>
-        <div className="workspace-auth-journey"><AuthJourney mode={workspace.mode} user={workspace.user}/></div>
-        <div className="workspace-section-heading"><div><h2>A little room to explore</h2><p>Try a request. See what happens behind the scenes.</p></div><span>YOUR SESSION, IN FOCUS</span></div>
+        <div className="workspace-section-heading">
+          <h2>Session inspector</h2>
+          <p>Run session actions and view their responses.</p>
+        </div>
         <div className="workspace-inspection-grid"><SessionPanel user={workspace.user} busy={workspace.busy} onAction={runSessionAction} expiresAt={workspace.expiresAt}/>{response}</div>
         <div className="workspace-activity-section">{activity}</div>
       </>}
-      {view === 'activity' && <div className="workspace-activity-view">{activity}{response}</div>}
+      {view === 'activity' && <>
+        <IncidentsPanel key={workspace.user?.email ?? 'signed-out'} signedIn={Boolean(workspace.user)} onSignIn={() => startMode('login')}/>
+        <div className="workspace-activity-view">{activity}{response}</div>
+      </>}
       {view === 'guide' && <ApiGuide onTry={startMode}/>}
     </WorkspaceFrame>
   );

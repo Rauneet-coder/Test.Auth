@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import cors from "cors";
 import authRouter from "./routes/auth.routes.js";
+import incidentsRouter from "./routes/incidents.routes.js";
 import { requestId } from "./middlewares/requestId.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { AppError } from "./errors/AppError.js";
@@ -46,6 +47,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/incidents", incidentsRouter);
 
 // ─── 404 Catch-All ──────────────────────────────────────────────────────────
 // This middleware runs only when no route above matched the request.

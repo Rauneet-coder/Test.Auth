@@ -48,23 +48,31 @@ test("every auth operation supports cancellation before dispatch", async () => {
   }
 });
 
-test("in-memory credentials are scoped to profile requests and can be cleared", async () => {
-  const { default: api, authApi, setAccessToken } = await import("../src/services/api.js");
+test("in-memory credentials are scoped to profile and incident requests", async () => {
+  const { default: api, authApi, incidentsApi, setAccessToken } = await import("../src/services/api.js");
   const previous = api.defaults.adapter;
   const requests = [];
   api.defaults.adapter = async (config) => {
     requests.push(config);
+    if (config.url === "/api/incidents") {
+      return { status: 200, data: { rule: { failureThreshold: 3, windowMinutes: 10 }, analysisEnabled: false, incidents: [] }, config };
+    }
     return { status: 200, data: { message: "OK", user: { username: "Alex", email: "Alex@example.com" }, accessToken: "new-token" }, config };
   };
   try {
     setAccessToken("memory-token");
     await authApi.getMe();
+    const { incidents } = await incidentsApi.list();
+    assert.deepEqual(incidents, []);
+    await incidentsApi.explain("000000000000000000000001");
     await authApi.login({ email: "Alex@example.com", password: "password" });
     setAccessToken(null);
     await authApi.getMe();
     assert.equal(requests[0].headers.Authorization, "Bearer memory-token");
-    assert.equal(requests[1].headers.Authorization, undefined);
-    assert.equal(requests[2].headers.Authorization, undefined);
+    assert.equal(requests[1].headers.Authorization, "Bearer memory-token");
+    assert.equal(requests[2].headers.Authorization, "Bearer memory-token");
+    assert.equal(requests[3].headers.Authorization, undefined);
+    assert.equal(requests[4].headers.Authorization, undefined);
     assert.equal(requests[0].withCredentials, true);
   } finally {
     setAccessToken(null);

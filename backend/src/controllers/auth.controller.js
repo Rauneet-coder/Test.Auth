@@ -8,6 +8,7 @@ import { sendEmail } from "../services/email.service.js";
 import { generateOtp, getOtpHtml } from "../utils/utils.js"; // used to generating otp and html templates
 import otpModel from "../models/otp.model.js";
 import { AppError } from "../errors/AppError.js";
+import { recordSignInEvent } from "../services/signInIncidents.service.js";
 
 // Health Check Point Returns Status code 200 Only
 export const healthcheck = async (_req, res) => {
@@ -106,6 +107,7 @@ export const login = async (req, res) => {
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
+        await recordSignInEvent(user._id, "password_rejected");
         throw new AppError(400, "INVALID_CREDENTIALS", "Invalid email or password");
     }
     
@@ -131,6 +133,8 @@ export const login = async (req, res) => {
         ip: req.ip || "127.0.0.1",
         userAgent: req.headers["user-agent"] || "unknown"
     });
+
+    await recordSignInEvent(user._id, "sign_in_succeeded");
 
     res.cookie("refreshToken", refreshToken, {
         httpOnly: true,

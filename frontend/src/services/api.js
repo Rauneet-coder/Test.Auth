@@ -13,7 +13,8 @@ const api = axios.create({
   timeout: 15_000,
 });
 api.interceptors.request.use((config) => {
-  if (accessToken && config.url === "/api/auth/me") {
+  const isProtected = config.url === "/api/auth/me" || /^\/api\/incidents(?:\/|$)/.test(config.url);
+  if (accessToken && isProtected) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
   return config;
@@ -115,4 +116,17 @@ export const authApi = {
   logoutAll: (_payload, options) => request("logoutAll", undefined, options),
   getMe: (_payload, options) => request("getMe", undefined, options),
 };
+
+export const incidentsApi = {
+  list: async (signal) => {
+    const { data } = await api.get("/api/incidents", { signal });
+    if (!Array.isArray(data?.incidents) || typeof data.analysisEnabled !== "boolean" ||
+        !Number.isInteger(data.rule?.failureThreshold) || !Number.isInteger(data.rule?.windowMinutes)) {
+      throw new Error("The API returned an incomplete incident response. Check the backend connection and try again.");
+    }
+    return data;
+  },
+  explain: (id, signal) => api.post(`/api/incidents/${encodeURIComponent(id)}/analysis`, undefined, { signal }),
+};
+
 export default api;

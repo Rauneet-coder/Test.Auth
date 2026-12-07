@@ -14,5 +14,42 @@ const apiGuideEntries = [
 export default function ApiGuide({ onTry }) {
   const [query, setQuery] = useState('');
   const entries = apiGuideEntries.filter(entry => [entry.title, entry.method, entry.path, entry.description].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
-  return <section className="workspace-api-guide" aria-labelledby="api-guide-title"><div className="workspace-section-title"><span className="workspace-section-icon"><Icon name="code" size={19}/></span><div><h2 id="api-guide-title">Meet your endpoints</h2><p>Seven small building blocks. One complete authentication flow.</p></div><span className="workspace-small-badge">REST API</span></div><div className="workspace-guide-note"><Icon name="lock" size={16}/><span>All routes use <code>/api/auth</code>. Responses in the playground hide tokens and credentials.</span></div><label className="workspace-guide-search">Find an endpoint<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search routes or actions…" /></label><div className="workspace-endpoints">{entries.map(entry => <details key={entry.action} className="workspace-endpoint"><summary><span className={`workspace-method method-${entry.method.toLowerCase()}`}>{entry.method}</span><code>{entry.path}</code><span className="workspace-endpoint-title">{entry.title}</span><Icon name="chevronDown" size={16}/></summary><div className="workspace-endpoint-body"><p>{entry.description}</p>{entry.body && <pre tabIndex={0} aria-label={`${entry.title} example request`}>{entry.body}</pre>}<p className="workspace-endpoint-note">{entry.note}</p>{['login', 'register', 'verifyEmail'].includes(entry.action) && <button type="button" className="workspace-text-link" onClick={() => onTry(entry.action === 'verifyEmail' ? 'verify' : entry.action)}>Try this flow <Icon name="arrow" size={14}/></button>}</div></details>)}{entries.length === 0 && <div className="workspace-guide-empty" role="status"><strong>No matching endpoints</strong><p>Try “sign in”, “profile”, or a route name.</p><button type="button" className="workspace-text-link" onClick={() => setQuery('')}>Clear search</button></div>}</div><p className="workspace-guide-bottom">Google and GitHub sign-in, password resets, and code resending are not available in this playground.</p></section>;
+  return (
+    <section className="workspace-api-guide" aria-labelledby="api-guide-title">
+      <div className="workspace-section-title">
+        <span className="workspace-section-icon"><Icon name="code" size={19}/></span>
+        <div>
+          <h2 id="api-guide-title">Authentication endpoints</h2>
+          <p className="workspace-guide-note">All routes start with <code>/api/auth</code>.</p>
+        </div>
+      </div>
+      <search>
+        <label className="workspace-guide-search">Find an endpoint
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search routes or actions…"/>
+        </label>
+      </search>
+      <div className="workspace-endpoints">
+        {entries.map(entry => (
+          <details key={entry.action} className="workspace-endpoint">
+            <summary>
+              <span className={`workspace-method method-${entry.method.toLowerCase()}`}>{entry.method}</span>
+              <code>{entry.path}</code>
+              <span className="workspace-endpoint-title">{entry.title}</span>
+              <Icon name="chevronDown" size={16}/>
+            </summary>
+            <div className="workspace-endpoint-body">
+              <p>{entry.description}</p>
+              {entry.body && <pre tabIndex={0} aria-label={`${entry.title} example request`}>{entry.body}</pre>}
+              <p className="workspace-endpoint-note">{entry.note}</p>
+              {['login', 'register', 'verifyEmail'].includes(entry.action) && <button type="button" className="workspace-text-link" onClick={() => onTry(entry.action === 'verifyEmail' ? 'verify' : entry.action)}>Try this flow</button>}
+            </div>
+          </details>
+        ))}
+        {entries.length === 0 && <div className="workspace-guide-empty">
+          <div role="status"><strong>No matching endpoints</strong><p>Try “sign in”, “profile”, or a route name.</p></div>
+          <button type="button" className="workspace-text-link" onClick={() => setQuery('')}>Clear search</button>
+        </div>}
+      </div>
+    </section>
+  );
 }

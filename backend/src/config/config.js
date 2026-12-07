@@ -42,7 +42,9 @@ const config = {
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "",
     GOOGLE_REFRESH_TOKEN: process.env.GOOGLE_REFRESH_TOKEN || "",
-    GOOGLE_USER: process.env.GOOGLE_USER || ""
+    GOOGLE_USER: process.env.GOOGLE_USER || "",
+    INCIDENT_OLLAMA_URL: process.env.INCIDENT_OLLAMA_URL || "http://127.0.0.1:11434",
+    INCIDENT_OLLAMA_MODEL: process.env.INCIDENT_OLLAMA_MODEL?.trim() || ""
 }
 
 export default config;

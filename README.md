@@ -66,6 +66,18 @@ Open [http://localhost:5173](http://localhost:5173). The Vite dev server proxies
 
 ---
 
+## AI Auth Incident Investigator
+
+Open **Request activity → Sign-in incidents** to inspect flagged sign-ins for your account. A rule flags a successful sign-in after three consecutive rejected passwords for the same verified account within ten minutes. The evidence timeline is available as soon as you sign in. Events and reports expire after seven days.
+
+To enable explanations, start a local Ollama server and pull a model, for example `ollama pull qwen2.5:3b`. Set `INCIDENT_OLLAMA_MODEL=qwen2.5:3b` in `backend/.env` and restart the backend. Set `INCIDENT_OLLAMA_URL` if Ollama runs somewhere other than `http://127.0.0.1:11434` from the backend's point of view. [Ollama structured output documentation](https://docs.ollama.com/capabilities/structured-outputs)
+
+For a demo, use a verified test account. Enter a wrong password three times, sign in with the correct password, then open **Request activity**. Choose **Explain incident** and select an evidence citation to jump to the event. A MongoDB-backed worker generates the report asynchronously and sends Ollama only the evidence labels, event types, and timestamps. Every report must cite all four events to be displayed.
+
+The integration tests cover an ordinary password typo, older failures, failures interrupted by a successful sign-in, a flagged sequence, and access from a different account. They also exercise report retries, job recovery, and citation validation with a simulated model response. For a live model evaluation, repeat the flagged sequence with a test account you control and tally how many reports make claims beyond the timeline, such as attributing the sign-in to a person, device, or location.
+
+---
+
 ## Running Verification & Tests
 
 ### Backend Tests (Vitest + In-Memory MongoDB)
